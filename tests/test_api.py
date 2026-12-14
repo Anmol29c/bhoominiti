@@ -19,8 +19,8 @@ def setup_store(monkeypatch, tmp_path):
         "resources": [],
     }
     (data_dir / "seed.json").write_text(json.dumps(seed), encoding="utf-8")
-    monkeypatch.setattr(api, "DATA", data_dir)
-    monkeypatch.setattr(api, "STORE", data_dir / "store.json")
+    monkeypatch.setattr(api_module, "DATA", data_dir)
+    monkeypatch.setattr(api_module, "STORE", data_dir / "store.json")
 
 
 def test_data_endpoint_returns_seed(monkeypatch, tmp_path):
@@ -47,7 +47,7 @@ def test_resource_creation_and_validation(monkeypatch, tmp_path):
 
 def test_approval_is_disabled_without_admin_key(monkeypatch, tmp_path):
     setup_store(monkeypatch, tmp_path)
-    monkeypatch.setattr(api, "ADMIN", "")
+    monkeypatch.setattr(api_module, "ADMIN", "")
     response = client.post("/api/resources/example/approve")
     assert response.status_code == 503
 
