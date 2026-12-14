@@ -142,3 +142,14 @@ B.Tech Computer Science & Engineering
 ---
 
 **BhoomiNiti is a prototype for public-data exploration, not an official government service.**
+
+
+## Operational safeguards
+
+- CSV imports are limited to 5 MB and must be UTF-8 encoded.
+- Resource approval is disabled unless `ADMIN_KEY` is configured on the server.
+  Approval requests must send that secret in the `X-Admin-Key` header.
+- Keep `ADMIN_KEY` in the hosting provider's secret environment settings; never
+  commit it or expose it in browser-side JavaScript.
+- The JSON store is suitable for a small prototype only. Use a managed database
+  with backups and access controls before handling important or sensitive records.
