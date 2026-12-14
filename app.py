@@ -30,7 +30,8 @@ def post_res(r: Res): return add_res(r)
 
 @app.post("/api/resources/{rid}/approve")
 def approve(rid: str, x_admin_key: str = Header("")):
-    if ADMIN and x_admin_key != ADMIN: raise HTTPException(401, "Admin key missing/wrong")
+    if not ADMIN: raise HTTPException(503, "Resource approval is disabled until ADMIN_KEY is configured")
+    if not __import__("hmac").compare_digest(x_admin_key or "", ADMIN): raise HTTPException(401, "Admin key missing/wrong")
     with lock:
         d = load(); hit = [r for r in d["resources"] if r["id"] == rid]
         if not hit: raise HTTPException(404, "Not found")
@@ -39,7 +40,14 @@ def approve(rid: str, x_admin_key: str = Header("")):
 
 @app.post("/api/import")
 async def import_csv(file: UploadFile = File(...)):
-    rd = csv.DictReader(io.StringIO((await file.read()).decode("utf-8-sig")))
+    raw = await file.read(5 * 1024 * 1024 + 1)
+    if len(raw) > 5 * 1024 * 1024:
+        raise HTTPException(413, "CSV file must be 5 MB or smaller")
+    try:
+        decoded = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise HTTPException(400, "CSV must use UTF-8 encoding")
+    rd = csv.DictReader(io.StringIO(decoded))
     keys = {"state": ("state", "state/ut_name", "state_name", "name"), "ror": ("total_ror", "ror"), "vil": ("total_villages", "villages"), "clr": ("clr_villages", "villages_of_clr_completed", "clr")}
     def num(v): return int(float(str(v).replace(",", "").replace("%", "").strip()))
     upd = add = skip = 0
