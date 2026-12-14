@@ -2,10 +2,10 @@ import json
 
 from fastapi.testclient import TestClient
 
-from app import app as api
+import app as api_module
 
 
-client = TestClient(api)
+client = TestClient(api_module.app)
 
 
 def setup_store(monkeypatch, tmp_path):
